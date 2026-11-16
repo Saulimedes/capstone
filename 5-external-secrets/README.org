@@ -1,0 +1,38 @@
+#+title: Capstone 5: Fetch secrets from AWS Secrets Manager with External Secrets Operator
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+The secret lives in AWS Secrets Manager. The External Secrets Operator (ESO) in the EKS cluster reads it with a Kubernetes service account that maps to an IAM role and writes it as a normal Kubernetes Secret. Git only has references and no values. If you change the value in AWS then the cluster follows after a few minutes. Course project: 31 (Module 18).
+
+~tofu/~ installs ESO, the KMS key, the secret, the IAM role and an ArgoCD Application that syncs ~manifests/~ (ClusterSecretStore and an ExternalSecret that refreshes every minute). ~tests/secret-check-pod.yaml~ mounts the secret and prints it.
+
+* Steps to reproduce
+
+Prerequisite: capstone 4.
+
+1. Set ~AWS_ROLE_ARN~ (platform role from capstone 4), ~TF_STATE_BUCKET~, ~TF_STATE_KMS_KEY_ARN~ and ~TF_VAR_gitops_repo_url~, push to ~main~ and start ~apply~ after reading ~plan.txt~.
+2. Check the cluster and mount the secret in the test pod:
+   #+begin_src bash
+   kubectl get clustersecretstore aws-secrets-manager   # Valid, READY True
+   kubectl get externalsecret -n demo                   # SecretSynced
+   kubectl apply -f tests/secret-check-pod.yaml
+   kubectl logs -f secret-check -n demo
+   #+end_src
+
+* Prove it works
+
+#+begin_src bash
+aws secretsmanager put-secret-value --secret-id capstone/demo-app --secret-string '{"value":"rotated-value"}'
+#+end_src
+
+The pod log switches to ~rotated-value~ after one to three minutes. The test pod mounts a volume because environment variables would not update without a restart.
+
+* Security decisions
+
+- ESO exchanges the service account token with AWS (IRSA) so there is no access key in the cluster. The role trust names one service account so no other pod can asume the role.
+- The role can read exactly one secert and decrypt with one KMS key, no wildcards.
+- ~secret_string~ has ~ignore_changes~ so a rotated value is not reverted by the next apply.
+
+* What I checked
+
+- ~tofu validate~ and tfsec v1.28.14 are clean. The manifests validate against the CRD schemas of the pinned chart (2.12.0, only ~external-secrets.io/v1~).
+- *Live run:* ClusterSecretStore ~Valid~, ExternalSecret ~SecretSynced~ and the mounted file showed the rotated value within 60 seconds (see [[file:evidence/README.org][evidence/]]).

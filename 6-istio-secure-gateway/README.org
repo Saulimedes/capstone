@@ -1,0 +1,38 @@
+#+title: Capstone 6: Istio service mesh with a secure HTTPS-only gateway
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+An IaC pipeline installs Istio and an ingress gateway in EKS, the Online Boutique namespace gets sidecar injection and the shop can only be reached over HTTPS. OpenTofu generates the gateway certificate and stores it in AWS Secrets Manager, then the External Secrets Operator from capstone 5 pulls it into the cluster. Course projects: 32 and 33 (Module 19).
+
+The ~Gateway~ has a single HTTPS server on 443 and the load balancer Service exposes only port 443 so nothing listens on port 80. The certificate is a self-signed ECDSA P-256 one (~tofu/tls.tf~).
+
+* Steps to reproduce
+
+Prerequisites capstone 4 (cluster, ArgoCD, Online Boutique) and capstone 5 (ESO).
+
+1. Set ~AWS_ROLE_ARN~, ~TF_STATE_BUCKET~, ~TF_STATE_KMS_KEY_ARN~ and ~TF_VAR_gitops_repo_url~, push to ~main~ and start ~apply~.
+2. Restart the app so the pods get a sidecar (injection only hapens at pod creation): ~kubectl rollout restart deployment -n online-boutique~. Every pod shows ~2/2~ now.
+3. Call the shop:
+   #+begin_src bash
+   HOST=$(kubectl get svc istio-ingressgateway -n istio-ingress -o jsonpath='{.status.loadBalancer.ingress[0].hostname}')
+   IP=$(dig +short "$HOST" | head -1)
+   curl -kI --resolve shop.capstone.example:443:$IP https://shop.capstone.example/
+   #+end_src
+   The certifcate is self-signed so ~-k~ is needed and a browser shows a warnig.
+
+* Prove it is HTTPS only
+
+- ~curl -m 5 http://$HOST/~ fails because nothing listens on port 80.
+- ~openssl s_client -connect $IP:443 -servername shop.capstone.example~ shows the generated certificate.
+- ~curl -k --tls-max 1.1 https://...~ is refused (TLS 1.2 minimum).
+
+* Security decisions
+
+- The certificate never goes to Git. OpenTofu creates it, Secrets Manager stores it (KMS key with rotation) and ESO delivers it. ESO may read only this one secret and key.
+- ~gateway_allowed_cidrs~ can restrict who reaches the NLB but for the demo it is open.
+- The private key is in the OpenTofu state. For production I would use cert-manager or ACM and keep sensible data like keys out of the state.
+
+* What I checked
+
+- ~tofu validate~ and tfsec v1.28.14 are clean. The manifests validate against the CRD schemas (External Secrets 2.12.0, Istio 1.30.6).
+- *Live run:* all 12 pods ~2/2~, ~curl -k~ returned ~HTTP/2 200~ from ~istio-envoy~, port 80 timed out and a TLS 1.1 client failed the handshake (see [[file:evidence/README.org][evidence/]]).
+- *What the live run taught me:* the first apply failed because port 15017 was not open from the control plane to the nodes (fixed in capstone 4). Wait first until the namespace is empty before retrying a failed Helm release. The gateway HPA needs metrics-server so I switched it off. With sidecars the 3 nodes sit at 64 to 75 percent CPU requests and two would be to tight.

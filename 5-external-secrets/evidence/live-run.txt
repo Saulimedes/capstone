@@ -1,0 +1,20 @@
+# Live run, External Secrets 2.12.0
+
+$ kubectl get clustersecretstore
+NAME                  AGE   STATUS   CAPABILITIES   READY
+aws-secrets-manager   22m   Valid    ReadWrite      True
+
+$ kubectl get externalsecret -n demo
+NAME              STORETYPE            STORE                 REFRESH INTERVAL   STATUS         READY   LAST SYNC
+demo-app-secret   ClusterSecretStore   aws-secrets-manager   1m                 SecretSynced   True    25s
+
+$ kubectl get sa secrets-manager-reader -n external-secrets -o jsonpath='{.metadata.annotations}'
+{"eks.amazonaws.com/role-arn":"arn:aws:iam::<account-id>:role/capstone-eso-secrets-reader"}
+$ aws secretsmanager put-secret-value --secret-id capstone/demo-app --secret-string '{"value":"rotated-value"}' --query Name --output text   # rotation done earlier, the pod log switched to the new value within 60 seconds
+capstone/demo-app
+
+$ kubectl logs secret-check -n demo --tail=3
+rotated-value
+rotated-value
+rotated-value
+

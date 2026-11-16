@@ -1,0 +1,26 @@
+#+title: Capstone projects
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+My six capstone projects for the TechWorld with Nana DevSecOps Bootcamp, one README per folder.
+
+- [[file:1-defectdojo-sast-upload/][1-defectdojo-sast-upload]]: SAST results to DefectDojo (3)
+- [[file:2-trivy-defectdojo/][2-trivy-defectdojo]]: Trivy image scan to DefectDojo (10)
+- [[file:3-iac-pipeline-tfsec/][3-iac-pipeline-tfsec]]: IaC pipeline with S3 state and tfsec (15)
+- [[file:4-gitops-argocd-e2e/][4-gitops-argocd-e2e]]: CI/CD with GitLab CI and ArgoCD (23 to 26)
+- [[file:5-external-secrets/][5-external-secrets]]: External Secrets Operator (31)
+- [[file:6-istio-secure-gateway/][6-istio-secure-gateway]]: Istio with an HTTPS-only gateway (32, 33)
+
+* Apply and tear down
+
+Capstones 3 to 6 need AWS and build on each other: apply in that order and destroy in reverse with the same ~-backend-config~ and ~-var~ values. Do not mix it with the full bootcamp stacks in one account without changeing names.
+
+Remove the Ingress before the cluster or its ALB blocks the VPC delete:
+
+#+begin_src bash
+kubectl patch application online-boutique -n argocd --type merge -p '{"spec":{"syncPolicy":{"automated":null}}}'
+kubectl delete ingress frontend -n online-boutique
+#+end_src
+
+Empty the state bucket before the last destroy and delete the read-only delpoy key in GitHub. I ran this once and nothing was left (controlled with a sweep of the account).
+
+Live run: capstones 3 to 6 were applied by hand (~evidence/live-run.txt~ in each folder).

@@ -1,0 +1,63 @@
+# Live run, EKS 1.33, ArgoCD 7.7.11 (infrastructure applied by hand, GitLab pipelines not used)
+
+$ kubectl get nodes
+NAME                                            STATUS   ROLES    AGE   VERSION
+ip-10-30-11-129.eu-central-1.compute.internal   Ready    <none>   30m   v1.33.13-eks-9adbfea
+ip-10-30-23-3.eu-central-1.compute.internal     Ready    <none>   30m   v1.33.13-eks-9adbfea
+ip-10-30-6-215.eu-central-1.compute.internal    Ready    <none>   28m   v1.33.13-eks-9adbfea
+
+$ kubectl get applications -n argocd
+NAME                      SYNC STATUS   HEALTH STATUS
+external-secrets-config   Synced        Healthy
+istio-config              Synced        Healthy
+online-boutique           Synced        Healthy
+
+$ kubectl get pods -n online-boutique
+NAME                                     READY   STATUS    RESTARTS   AGE
+adservice-f88d4f96-tlczk                 2/2     Running   0          9m37s
+cartservice-6f4fc68ffc-7zhd5             2/2     Running   0          9m37s
+checkoutservice-8659c595cb-gtvnp         2/2     Running   0          9m37s
+currencyservice-585f47495d-d4zgs         2/2     Running   0          9m36s
+emailservice-5b589567d4-c5cqh            2/2     Running   0          9m36s
+frontend-6c4d6ffd8b-cfzwx                2/2     Running   0          9m36s
+loadgenerator-cd9469cbc-d6q7l            2/2     Running   0          9m36s
+paymentservice-68f99c798d-jmp7x          2/2     Running   0          9m36s
+productcatalogservice-c5f57cc9d-v5kfq    2/2     Running   0          9m36s
+recommendationservice-7b99f99968-dgwg5   2/2     Running   0          9m36s
+redis-cart-86bf95b6d9-qpvsv              2/2     Running   0          9m36s
+shippingservice-5c48789858-l7wm4         2/2     Running   0          9m36s
+
+$ kubectl get ingress -n online-boutique
+NAME       CLASS   HOSTS   ADDRESS                                                                      PORTS   AGE
+frontend   alb     *       <alb-hostname>   80      26m
+
+$ kubectl delete deploy loadgenerator -n online-boutique   # self-heal test, ArgoCD recreated it within 10 seconds
+deployment.apps "loadgenerator" deleted from online-boutique namespace
+
+$ kubectl get deploy loadgenerator -n online-boutique
+NAME            READY   UP-TO-DATE   AVAILABLE   AGE
+loadgenerator   0/1     1            0           0s
+
+
+$ aws eks describe-cluster --name capstone --region eu-central-1 --query "cluster.{name:name,status:status,version:version,endpointPublicAccess:resourcesVpcConfig.endpointPublicAccess,authenticationMode:accessConfig.authenticationMode,logging:logging.clusterLogging[0].types}"
+{
+    "name": "capstone",
+    "status": "ACTIVE",
+    "version": "1.33",
+    "endpointPublicAccess": true,
+    "authenticationMode": "API",
+    "logging": [
+        "api",
+        "audit",
+        "authenticator",
+        "controllerManager",
+        "scheduler"
+    ]
+}
+
+$ aws eks list-nodegroups --cluster-name capstone --region eu-central-1
+{
+    "nodegroups": [
+        "default-<suffix>"
+    ]
+}

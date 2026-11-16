@@ -1,0 +1,16 @@
+#+title: Capstone 5 evidence
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+Terminal captures from my live run on AWS account (account ID and hostnames replaced). ~live-run.txt~ has the same output as text.
+
+* External Secrets status
+
+[[file:5-eso.png]]
+
+ClusterSecretStore Valid, ExternalSecret SecretSynced, service account has the IAM role.
+
+* Rotation
+
+[[file:5-rotation.png]]
+
+A new value in Secrets Manager reaches the pod without a restart.

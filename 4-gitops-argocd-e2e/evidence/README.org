@@ -1,0 +1,28 @@
+#+title: Capstone 4 evidence
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+Terminal captures from my live run (account ID and hostnames replaced). ~live-run.txt~ has the same output as text.
+
+* Cluster
+
+[[file:4-cluster.png]]
+
+EKS ACTIVE on 1.33 with 3 ready nodes.
+
+* ArgoCD
+
+[[file:4-argocd.png]]
+
+Applications Synced and Healthy and the 12 pods.
+
+* Self-heal
+
+[[file:4-self-heal.png]]
+
+A Deployment deleted by hand is recreated by ArgoCD.
+
+* Shop
+
+[[file:4-shop.png]]
+
+HTTP 200 through the ALB.

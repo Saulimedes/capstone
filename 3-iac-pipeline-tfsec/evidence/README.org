@@ -1,0 +1,16 @@
+#+title: Capstone 3 evidence
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+Terminal captures from my live run (account ID and hostnames replaced). ~live-run.txt~ has the same output as text.
+
+* State bucket
+
+[[file:3-state-bucket.png]]
+
+SSE-KMS, versioning on, public access blocked.
+
+* CI role trust policy
+
+[[file:3-oidc-trust.png]]
+
+One GitLab project on one branch (placeholder path, set your own).

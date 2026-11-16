@@ -1,0 +1,44 @@
+#+title: Capstone 4: Completely automated end-to-end CI/CD pipeline with GitOps
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+A ~git push~ to the application ends as new pods in EKS and no pipeline talks to the cluster to deploy. The app pipeline tests, scans, builds and pushes an image and then triggers a GitOps pipeline that changes one line in a kustomization. ArgoCD runs in the cluster, sees the commit and syncs it. Course projects: 23 to 26 (Module 16).
+
+The three repositories of a GitOps setup are in one folder here (in GitLab they are three projects): the root is the infrastructure repo (~tofu/cluster~ run once by hand and ~tofu/argocd~), ~gitops-repo/~ is what ArgoCD watches plus the pipeline that bumps the image tag and ~microservice-repo/~ is the app pipeline for your fork of ~GoogleCloudPlatform/microservices-demo~. The base manifest is unmodified upstream (v0.10.2) so ArgoCD does not depend on a raw URL. Everything else is from me.
+
+* Steps to reproduce
+
+Prerequisite: the capstone 3 bootstrap.
+
+1. *Cluster once with admin credentials:*
+   #+begin_src bash
+   cd tofu/cluster
+   tofu init -backend-config="bucket=<state_bucket>" -backend-config="kms_key_id=<state_kms_key_arn>"
+   tofu apply \
+     -var 'gitlab_project_paths=["<group>/<infra-project>"]' \
+     -var gitlab_oidc_provider_arn=<gitlab_oidc_provider_arn>
+   $(tofu output -raw configure_kubectl)
+   #+end_src
+2. Infra project variables: ~AWS_ROLE_ARN~, ~TF_STATE_BUCKET~, ~TF_STATE_KMS_KEY_ARN~, ~TF_VAR_gitops_repo_url~ (and a masked ~TF_VAR_gitops_repo_token~ or ~TF_VAR_gitops_repo_ssh_key~ for a private repo).
+3. Push, read ~plan.txt~ and start ~apply~. ArgoCD, the Load Balancer Controller and the ~online-boutique~ Application sync by themselves. ~kubectl get ingress -n online-boutique~ shows the ALB.
+4. GitOps project: deploy token with ~write_repository~ as masked ~DEPLOY_TOKEN_USER~ and ~DEPLOY_TOKEN~.
+5. Application project: put ~microservice-repo/.gitlab-ci.yml~ in the fork, set ~trigger: project:~ to the GitOps project and push a change in ~src/frontend~.
+6. Watch the chain: app pipeline, GitOps pipeline, commit ~frontend <sha> [skip ci]~, ArgoCD sync, new pod.
+
+* Prove it works
+
+Change a line in the frontend and push, the whole chain runs without a manual step. ~kubectl delete deployment frontend -n online-boutique~ and ArgoCD self-heal recreates it.
+
+* Design decisions
+
+- The app pipeline never holds cluster credentials. The IaC pipeline installs the platform and the GitOps pipeline only changes the image tag.
+- ~[skip ci]~ and ~resource_group~ on the GitOps job so the bot's commit starts no new pipeline and two simultanious bumps queue up. ~strategy: depend~ makes the app pipeline red when the GitOps pipeline fails.
+- The pipeline role is ~AdministratorAccess~ like in the course, scoping it per stack is next.
+- The Kubernetes API endpoint is public because GitLab.com runners have no fixed IP, therefore ~public_endpoint_cidrs~ defaults to open. Access still needs an IAM identiy.
+- The ALB is plain HTTP. Capstone 6 replaces it with an HTTPS-only gateway.
+
+* What I checked
+
+- ~tofu validate~ and tfsec v1.28.14 (HIGH gate, without the VPC and EKS module internals). ~kustomize build gitops-repo/online-boutique~ renders 35 objects.
+- The bump job commands against a local Git remote: a new tag is committed, the same tag is a no-op.
+- *Live run:* ~tofu/cluster~ and ~tofu/argocd~ applied to a real account. ArgoCD synced ~Synced/Healthy~ over a read-only SSH deploy key, all 12 pods ran, the ALB answered HTTP 200 and a deleted ~loadgenerator~ came back within 10 seconds (see [[file:evidence/README.org][evidence/]]).
+- *What the live run taught me:* a new AWS account allows only 5 vCPUs so three ~t3.large~ nodes fail (the quota increase took a Support case and a few hours). The node security group must allow port 15017 from the control plane or the Istio injection webhook times out. Deleting a resource is the reliable self-heal demo because ~kubectl scale~ shows no drift.

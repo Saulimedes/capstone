@@ -1,0 +1,8 @@
+#+title: Upstream base
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+Unmodified release manifest of Google's Online Boutique (~v0.10.2~, Apache 2.0, see ~LICENSE~). Check it against upstream:
+
+#+begin_src bash
+curl -s https://raw.githubusercontent.com/GoogleCloudPlatform/microservices-demo/v0.10.2/release/kubernetes-manifests.yaml | diff - kubernetes-manifests.yaml
+#+end_src

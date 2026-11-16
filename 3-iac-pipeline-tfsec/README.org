@@ -1,0 +1,38 @@
+#+title: Capstone 3: Automate security scanning and deployments for IaC
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+A GitLab CI pipeline validates my OpenTofu code, scans it with tfsec and builds a plan artifact. After a manual approval it deploys to AWS. The state is in a versioned S3 bucket with KMS encryption and AWS access works with GitLab OIDC so there are no access keys in GitLab. Course project: 15 (Module 10).
+
+The jobs are ~validate~, ~tfsec~ (gate on HIGH and CRITICAL), ~plan~ (~plan.tfplan~ and a readable ~plan.txt~) and a manual ~apply~ of exactly the saved plan. Validation and the scan come before the plan so a broken or insecure change does not even reach the AWS API. State locking is native (~use_lockfile~) so there is no DynamoDB table.
+
+* Steps to reproduce
+
+1. *Bootstrap once with admin credentials on your laptop* (state bucket, KMS key, OIDC provider and the role of the pipeline):
+   #+begin_src bash
+   cd tofu/bootstrap
+   tofu init
+   tofu apply -var gitlab_project_path=<group>/<project>
+   #+end_src
+   For the case that the account already has a GitLab OIDC provider add ~-var existing_oidc_provider_arn=<arn>~.
+2. Copy the outputs into GitLab variables: ~AWS_ROLE_ARN~, ~TF_STATE_BUCKET~, ~TF_STATE_KMS_KEY_ARN~. None is a secret.
+3. Push to ~main~, read ~plan.txt~ and start ~apply~. It builds a private VPC with flow logs (~tofu/infra~), nothing there costs money by the hour.
+4. Clean up with ~tofu destroy~ in ~tofu/infra~ and then in ~bootstrap~.
+
+To see the gate work open the ingress rule in ~tofu/infra/network.tf~ to ~0.0.0.0/0~ on a branch. ~tfsec~ fails with a CRITICAL finding and nothing gets planned.
+
+* Security decisions
+
+- The role trusts one GitLab project on one branch so forks and feautre branches can not assume it. That is why ~plan~ and ~apply~ only run on ~main~.
+- The role is not ~AdministratorAccess~. It only has VPC and CloudWatch Logs policies, the state bucket and key and IAM for roles named ~capstone-*~.
+- The state bucket has versioning, a KMS key with rotation, blocked public access and denies plain HTTP.
+
+* Accepted tfsec findings
+
+Three findingss are suppressed with ~tfsec:ignore~ so the gate stays meaningfull: wildcards in the CI role (object access needs ~bucket/*~) and in the flow log role (log streams are created at runtime) and the missing access log on the state bucket (audited through CloudTrail). One LOW finding stays visible on purpose.
+
+* What I checked
+
+- ~tofu fmt -check~ and ~tofu validate~ pass for both stacks. tfsec v1.28.14 finds nothing at HIGH or CRITICAL and fails when the ingress rule is opened.
+- *Live run:* both stacks applied to a real AWS account from my workstation. The state object is encrypted, versioning is on, public access is blocked and the role trust names one project and one branch (see [[file:evidence/README.org][evidence/]]).
+
+tfsec is in maintenance mode and its checks moved to Trivy. The course names tfsec so I use it.

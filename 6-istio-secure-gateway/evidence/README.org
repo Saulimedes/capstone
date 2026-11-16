@@ -1,0 +1,22 @@
+#+title: Capstone 6 evidence
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+Terminal captures from my live run (account ID and hostnames replaced). ~live-run.txt~ has the same output as text.
+
+* Sidecars
+
+[[file:6-sidecars.png]]
+
+Every pod is 2/2 (app plus Envoy).
+
+* HTTPS
+
+[[file:6-https.png]]
+
+HTTP/2 200 from istio-envoy, self-signed certificate.
+
+* HTTPS only
+
+[[file:6-https-only.png]]
+
+Port 80 times out and a TLS 1.1 client cannot connect.

@@ -1,0 +1,27 @@
+stages: [deploy]
+
+variables:
+  UPSTREAM_REGISTRY: us-central1-docker.pkg.dev/google-samples/microservices-demo
+
+update_kustomization:
+  stage: deploy
+  image: alpine:3.21
+  resource_group: gitops-main
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "pipeline" && $SERVICE && $IMAGE_REPO && $IMAGE_TAG
+  script:
+    - apk add --no-cache git kustomize
+    - git config user.name "gitops-bot"
+    - git config user.email "gitops-bot@noreply.gitlab.com"
+    - git fetch origin "$CI_DEFAULT_BRANCH"
+    - git checkout -B "$CI_DEFAULT_BRANCH" "origin/$CI_DEFAULT_BRANCH"
+    - cd online-boutique
+    - kustomize edit set image "$UPSTREAM_REGISTRY/$SERVICE=$IMAGE_REPO:$IMAGE_TAG"
+    - git add kustomization.yaml
+    - |
+      if git diff --cached --quiet; then
+        echo "$SERVICE already at $IMAGE_TAG, nothing to commit"
+        exit 0
+      fi
+    - git commit -m "$SERVICE $IMAGE_TAG [skip ci]"
+    - git push "https://${DEPLOY_TOKEN_USER}:${DEPLOY_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git" "HEAD:${CI_DEFAULT_BRANCH}"

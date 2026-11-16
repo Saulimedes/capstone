@@ -1,0 +1,48 @@
+# Live run, eu-central-1 (manual apply from a workstation, GitLab pipeline not used)
+
+$ aws s3api head-object --bucket capstone-tfstate-<account-id> --key capstone-3/infra.tfstate --query '{Encryption:ServerSideEncryption,Key:SSEKMSKeyId}'
+{
+    "Encryption": "aws:kms",
+    "Key": "arn:aws:kms:eu-central-1:<account-id>:key/586d9f90-b31c-46ba-a8d9-db84482a30e7"
+}
+
+$ aws s3api get-bucket-versioning --bucket capstone-tfstate-<account-id>
+{
+    "Status": "Enabled"
+}
+
+$ aws s3api get-public-access-block --bucket capstone-tfstate-<account-id> --query PublicAccessBlockConfiguration
+{
+    "BlockPublicAcls": true,
+    "IgnorePublicAcls": true,
+    "BlockPublicPolicy": true,
+    "RestrictPublicBuckets": true
+}
+
+$ aws iam get-role --role-name capstone-gitlab-iac --query Role.AssumeRolePolicyDocument
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Principal": {
+                "Federated": "arn:aws:iam::<account-id>:oidc-provider/gitlab.com"
+            },
+            "Action": "sts:AssumeRoleWithWebIdentity",
+            "Condition": {
+                "StringEquals": {
+                    "gitlab.com:sub": "project_path:saulimedes/devsecopsbcp:ref_type:branch:ref:main",
+                    "gitlab.com:aud": "https://gitlab.com"
+                }
+            }
+        }
+    ]
+}
+
+$ aws ec2 describe-security-groups --filters Name=tag:Project,Values=devsecops-capstone --query 'SecurityGroups[].[GroupName,length(IpPermissions),length(IpPermissionsEgress)]' --output text
+default	0	0
+capstone-app	1	1
+capstone-cluster-<suffix>	1	0
+capstone-node-<suffix>	11	1
+default	0	0
+

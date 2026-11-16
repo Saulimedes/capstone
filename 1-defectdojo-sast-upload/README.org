@@ -1,0 +1,28 @@
+#+title: Capstone 1: Upload GitLeaks, Semgrep and NJSScan results to DefectDojo from GitLab CI
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+A GitLab CI pipeline runs three scanners and a small Python script pushes the reports into a DefectDojo engagement over the API, so I never download artifacts or click "import" by hand. Course project: 3 (Module 4). The Express service in ~app/~ has weak code on purpose so the scanners find something. Never deploy it.
+
+* Steps to reproduce
+
+1. In DefectDojo create a product and an engagement. Note the engagement ID from the URL and copy your API v2 key.
+2. Create a GitLab project with this folder as root.
+3. Set the masked CI/CD variables ~DEFECTDOJO_URL~, ~DEFECTDOJO_TOKEN~ and ~DEFECTDOJO_ENGAGEMENT_ID~.
+4. Push. The three scan jobs run in parallel and ~upload_reports~ after them.
+5. The engagement becomes one test per tool: "gitleaks", "njsscan", "semgrep".
+
+* How it works
+
+~scripts/upload_to_defectdojo.py~ reads URL, token and engagement from enviroment variables so no secret is in Git. It checks the API key first with ~GET /api/v2/user_profile/~ and then sends each report to ~POST /api/v2/import-scan/~ with ~close_old_findings=true~ and the GitLab metadata. NJSScan goes in as SARIF because DefectDojo has no parser for its CLI output. A missing report is skipped and a rejected upload fails the job.
+
+* Design decisions
+
+- ~allow_failure: true~ on the scanners and ~when: always~ on the upload so findings never stop the pipeline.
+- ~GIT_DEPTH: "0"~ for GitLeaks or the shallow clone hides secrets that were commited and removed again.
+- Pinned scanner images.
+
+* What I checked
+
+- Semgrep and NJSScan both find the weak code in ~app/~.
+- The script against a local mock of the DefectDojo API: all three reports import, a missing report is skipped, a wrong key fails.
+- To see GitLeaks fire commit a fake token (~ghp_~ plus 36 random characters) on a throwaway branch. Remove it after and rotate anything real.

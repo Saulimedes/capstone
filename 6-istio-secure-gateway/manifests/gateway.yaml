@@ -1,0 +1,19 @@
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata:
+  name: boutique-gateway
+  namespace: istio-ingress
+spec:
+  selector:
+    istio: ingressgateway
+  servers:
+    - port:
+        number: 443
+        name: https
+        protocol: HTTPS
+      hosts:
+        - shop.capstone.example
+      tls:
+        mode: SIMPLE
+        credentialName: istio-gateway-tls
+        minProtocolVersion: TLSV1_2

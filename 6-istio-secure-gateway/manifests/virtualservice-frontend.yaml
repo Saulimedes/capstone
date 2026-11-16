@@ -1,0 +1,16 @@
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: frontend
+  namespace: online-boutique
+spec:
+  hosts:
+    - shop.capstone.example
+  gateways:
+    - istio-ingress/boutique-gateway
+  http:
+    - route:
+        - destination:
+            host: frontend.online-boutique.svc.cluster.local
+            port:
+              number: 80

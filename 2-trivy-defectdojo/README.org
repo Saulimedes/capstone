@@ -1,0 +1,28 @@
+#+title: Capstone 2: Upload Trivy image scan results to DefectDojo from the CI/CD pipeline
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+Capstone 1 uploads the code findings. Here the pipeline also builds the container image and Trivy scans it. The same upload script sends the report to DefectDojo next to the code scanner results. Course project: 10 (Module 7). The ~app/~ is weak on purpose so never deploy it.
+
+* What changed compared to capstone 1
+
+- ~trivy_image~ writes ~trivy.json~ as artifact
+- the upload script got ~"trivy": "Trivy Scan"~ (same script like in capstone 1 otherwise)
+- ~upload_reports~ passes ~trivy=trivy.json~
+
+* Steps to reproduce
+
+1. Make the DefectDojo and GitLab setup from capstone 1.
+2. Use a runner with Docker-in-Docker (the shared runners on GitLab.com do). The image goes to the project's own registry so no cloud acount is needed.
+3. Push. ~build_image~ builds ~app/~ and ~trivy_image~ scans it twice: once with ~--format json~ for the full report and once with ~--exit-code 1 --severity HIGH,CRITICAL~ as the gate.
+4. ~upload_reports~ imports ~trivy.json~ as ~Trivy Scan~ so DefectDojo has a "trivy" test beside the code scanners.
+
+* Design decisions
+
+- The first run never fails so the report artifact allways exists. The second run is the gate and ~allow_failure: true~ keeps it from blocking the upload. Delete it for a hard stop.
+- Trivy pulls the image itself with ~TRIVY_USERNAME~ and ~TRIVY_PASSWORD~ so no Docker socket is mounted. Versions are pinned.
+
+* What I checked
+
+- Trivy 0.58.1 on the built image: about 230 OS package findings and 23 Node.js findings.
+- The upload script against a local mock of the DefectDojo API.
+- For a demo switch ~app/Dockerfile~ to ~node:22-alpine~ and compare the two "trivy" tests.

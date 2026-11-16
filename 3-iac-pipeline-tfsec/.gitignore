@@ -1,0 +1,10 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+plan.txt
+*.tfvars
+!example.tfvars
+tfsec-results.json
+tfsec-junit.xml
+crash.log

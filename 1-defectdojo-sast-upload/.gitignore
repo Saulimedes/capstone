@@ -1,0 +1,6 @@
+gitleaks.json
+njsscan.sarif
+semgrep.json
+trivy.json
+node_modules/
+__pycache__/
