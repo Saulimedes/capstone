@@ -1,0 +1,14 @@
+#+title: Ch 15: EKS Blueprints
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+- a fresh EKS cluster runs pods but nothing scales nodes or collects metrics or creates load balancers
+- blueprints are IaC modules (terraform and CDK) that bootstrap the cluster with add-ons. Enabling one is a boolean and Helm values change the defaults
+- cluster autoscaler adds nodes when pods are unschedulable
+- metrics server feeds ~kubectl top~ and the pod autoscalers
+- AWS load balancer controller turns Ingress and LoadBalancer services into AWS load balancers
+
+* Gotchas
+- the autoscaler cannot go over the node group maximum
+- it needs IAM and discovery tags on the node groups
+- a long apply can outlive the short lived EKS token
+- subnets need the elb role tags for the load balancer controller

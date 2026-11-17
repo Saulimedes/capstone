@@ -1,0 +1,13 @@
+#+title: Ch 5: Dependency scanning
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+- most shipped code is dependencies so SCA checks the libraries against known vulnerabilities
+- tools: npm audit and Retire.js for javascript and OWASP Dependency-Check for many languages. Combine more than one because no database is complete
+- Retire.js scans ~node_modules~ so install the dependencies first
+- fixing is not trivial: a transitve dependency needs an update of the parent and a major bump can break the app
+- developers own the fix and devsecops makes them aware of it
+
+* Gotchas
+- scanning before the install step finds nothing and still passes
+- Retire.js exits non zero on findings so decide gate or report only
+- the scan type string has to match exactly (~Retire.js Scan~)

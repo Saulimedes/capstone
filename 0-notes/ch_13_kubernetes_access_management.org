@@ -1,0 +1,12 @@
+#+title: Ch 13: Kubernetes access management
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+- authenication first and authorization second. Kubernetes does not manage users itself so the API server checks client certs or a token file or an external identity service
+- RBAC: Role and ClusterRole hold permissions and bindings give them to a user or group. Permissions are additive
+- on EKS the IAM role says who can reach the cluster and RBAC says what they can do and a mapping joins both
+- admin gets a read only ClusterRole and the developer a Role for one namespace. Real changes go through git
+
+* Gotchas
+- the handout uses the ~aws-auth~ ConfigMap but new work uses access entries
+- a binding for a group nobody maps does nothing and a mapped group without a binding cannot do anything so test both ends
+- destroy the resources afterwards

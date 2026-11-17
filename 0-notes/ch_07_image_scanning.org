@@ -1,0 +1,13 @@
+#+title: Ch 7: Image scanning
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+- an image is a small server with OS runtime and dependencies inherited from the base so a safe app can still run in an unsafe environment
+- trivy scans every layer for known vulnerabilites and secrets and misconfigurations and licenses. As a pipeline job its result decides if the deploy goes ahead
+- fix by changing the base image and not by patching by hand. Zero findings is rarely possible so assess severity and monitor for updates and only then accept the risk
+- docker best practices: official base image and specific version and small image and ~.dockerignore~ and multi-stage build and non root user
+- ECR basic scanning runs on push and enhanced scanning via Inspector runs continuously (costs extra)
+
+* Gotchas
+- gate only HIGH and CRITICAL or nearly every image is blocked
+- ~docker.sock~ in a scanner container gives control of the host daemon
+- scan the commit tag and not ~latest~

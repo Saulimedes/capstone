@@ -1,0 +1,15 @@
+#+title: Ch 19: Service mesh with Istio
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+- pods talk to each other in plaintext. A mesh moves the network work (routing retries encryption identity) into sidecar proxies
+- control plane is istiod, and the data plane are the Envoy sidecars. I apply CRDs and istiod pushes the config to the proxies
+- helm charts: base and istiod and gateway. Label the namespace for injection
+- Gateway is the edge entry and VirtualService routes and DestinationRule sets what happens to the traffic
+- HTTPS gateway: certificate in Secrets Manager then ExternalSecret then kubernetes secret then Gateway config
+- mTLS: PERMISSIVE is the default and STRICT rejects plaintext. AuthorizationPolicy is RBAC for workloads (layer 7)
+
+* Gotchas
+- label the namepsace before the pods start or restart them
+- no sidecar means no policy enforcement
+- the TLS secret has to sit in the namespace of the gateway workload
+- use istio policies and network policies together

@@ -1,0 +1,12 @@
+#+title: Ch 1: Security essentials
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+- a breach means data loss fines downtime and lost trust and prevention is cheaper than recovery
+- CIA triad: confidentiality integrity availability
+- attacks to know: phishing malware ransomware DoS man in the middle SQL injection XSS CSRF brute force credential stuffing supply chain zero day. Learn each as how it works what it hits and what stops it
+- OWASP Top 10 (2021) from A01 broken access control to A10 SSRF. SQL injection is the worked example and parameterized queries fix it
+- defense in depth: no single control is enough so protect code container host network account identity and data separately
+
+* Gotchas
+- XSS is part of A03 injection in the 2021 list
+- devsecops shared responsibility is not the AWS shared responsibility model

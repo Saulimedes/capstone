@@ -1,0 +1,14 @@
+#+title: Ch 10: IaC and GitOps
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+- without IaC config is slow and error prone and the docs go stale. With IaC the code is the documentation and can be reviewed and scanned
+- built with terraform or opentofu: IAM roles and a VPC with security groups and two EC2 instances
+- GitOps: infrastructure as code and git as single source of truth and merge requests and automation that syncs the real state to git
+- remote state in S3 because state can hold secrets
+- pipeline: validate and a trivy scan of the code with a result artifact
+- cattle not pets: servers that can be rebuilt any time
+
+* Gotchas
+- tfsec with ~--soft-fail~ never blocks so a real gate needs an exit code
+- the role trusts only main so no plan on feature branches
+- destroy for cost but protect the state bucket

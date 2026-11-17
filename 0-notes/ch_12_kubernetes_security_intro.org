@@ -1,0 +1,13 @@
+#+title: Ch 12: Kubernetes security intro
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+- 4C model: cloud cluster container code and every layer trusts the one around it
+- best practices: RBAC with least privilege and network policies and pod security standards and image scanning and encrypted secrets and audit logs and a restricted API endpoint and regular upgrades
+- on EKS aws runs the control plane and I secure IAM and nodes and workloads and network and data
+- the cluster comes as code: VPC with private subnets and a managed node group and control plane logs on
+
+* Gotchas
+- network policies need a network plugin that enforces them
+- pod security standards replaced PodSecurityPolicy
+- my default API endpoint is open to ~0.0.0.0/0~ so restrict it
+- EKS bills every hour

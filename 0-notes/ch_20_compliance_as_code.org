@@ -1,0 +1,16 @@
+#+title: Ch 20: Compliance as code
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+- compliance means rules from laws and guidelines turned into technical controls. Manual audits are only snapshots
+- CIS benchmarks give concrete rules and each has description rationale impact audit and remediation
+- compliance as code: define and enforce and monitor and report with tooling
+- AWS Config records resource configuration and checks it against rules (managed or custom) and flags the noncompliant ones
+- auto remediation: the rule and the remediation are separate and SSM Automation runs a runbook with an IAM role
+- the last demo adds EKS rules for a supported version and control plane logging
+
+* Gotchas
+- a rule without remediation only reports
+- config must record before it can evaluate
+- ~CLOUD_TRAIL_ENABLED~ may only test that a trail exists
+- remediation can break things so start manual
+- rules are regional and cost money

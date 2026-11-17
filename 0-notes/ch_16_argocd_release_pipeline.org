@@ -1,0 +1,14 @@
+#+title: Ch 16: ArgoCD release pipeline
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+- ArgoCD is a declarative GitOps tool for kubernetes. Git is the source of truth, and it pulls the state into the cluster instead of a pipeline pushing it
+- CI and CD are split: an app reposiory with the CI pipeline and a gitops repo with the manifests and an IaC repo that installs ArgoCD
+- the ~Application~ resource points at a repo and a cluster. Sync policy: automated and prune and self heal
+- Kustomize: a base plus overlays per environment and patches and no editing of the base files
+- chain: CI pushes the image then triggers the gitops pipeline which commits the new tag then ArgoCD sees OutOfSync and deploys
+
+* Gotchas
+- ~kustomization.yaml~ is not a CRD
+- self heal reverts emergency kubectl fixes so fix through git
+- bot commits need ~[skip ci]~
+- ArgoCD only polls git unless there is a webhook

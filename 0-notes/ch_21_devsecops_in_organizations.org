@@ -1,0 +1,13 @@
+#+title: Ch 21: DevSecOps in organizations
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+- culture first and tools second. Buying scanners without changing how teams work gives ignored reports
+- start small: one pipeline in report mode, then tune the noise then block only on secrets and critical findings
+- one security champoins per team who triages findings and brings context back
+- feedback where developers work (merge request comments and pipeline logs)
+- measure open critical findings and time to remediate and pipeline coverage
+
+* Gotchas
+- blocking from day one on a noisy scanner loses developer trust
+- metrics get gamed so look at trends
+- no handout so claims are course summary or general practice

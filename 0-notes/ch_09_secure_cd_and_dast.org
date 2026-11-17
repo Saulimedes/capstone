@@ -1,0 +1,13 @@
+#+title: Ch 9: Secure CD and DAST
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+- SSH ladder: open to everyone then whitelisted IPs then closed completely and deploy through AWS
+- SSM: an agent on the instance polls for commands and the instance needs the ~AmazonSSMManagedInstanceCore~ policy
+- best: give the self managed runner an instance role, and delete the GitLab IAM user and all stored keys
+- DAST tests the running app from outside and ZAP is the common tool. Run it on a pre-prod stage and abort before production on critical issues
+- zap baseline is fast and mostly passive and full is slow and attacks for real so it needs its own environment
+
+* Gotchas
+- ~ssm send-command~ is asynchonous so wait for the result or the job is green while the deploy failed
+- zap baseline only warns unless rules are set to FAIL with a config file
+- instances need outbound access to the SSM endpoints or they never become managed nodes

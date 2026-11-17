@@ -1,0 +1,14 @@
+#+title: Ch 17: Policy as code
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+- a valid but dangerous manifest (privileged container or NodePort service) can still be pushed. Policy as code is rules in code that are versioned and enforced automatically
+- OPA is the general engine with the language Rego and Gatekeeper is the kubernetes admission controller built on it. It rejects objects before they reach etcd
+- a ConstraintTemplate holds the Rego and the parameter schema and a Constraint turns it on for specific objects
+- the gatekeeper library has ready policies: block NodePort and HTTPS only and container limits and required labels
+- policies are delivered with ArgoCD
+
+* Gotchas
+- constraints need the template CRD first so use sync waves
+- a Deployment applies fine and the ReplicaSet reports the denial
+- exempt system namespaces
+- check the webhook failure policy

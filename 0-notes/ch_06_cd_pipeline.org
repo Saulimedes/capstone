@@ -1,0 +1,13 @@
+#+title: Ch 6: CD pipeline
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+- the CD half comes first with weak security (long lived keys and open SSH) and gets hardened in chapters 7 to 9
+- ECR push: take the commands from the console and get a short lived token then docker login then push
+- deploy: the runner connects to the EC2 instance over SSH and pulls the image, and starts the container
+- self managed runner on EC2 because shared runners are out of my control and an instance role means no stored keys
+
+* Gotchas
+- ECR tokens expire after 12 hours so log in inside the job
+- tag immutability fails on a second ~latest~ so tag with the commit sha
+- a leftover ~AWS_ACCESS_KEY_ID~ variable beats the instance role
+- the shell executor ignores ~image:~ and a user in the docker group is root on the host

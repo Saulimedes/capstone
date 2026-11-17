@@ -1,0 +1,14 @@
+#+title: Ch 14: Secure IaC pipeline for EKS
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+- SSM only reaches EC2 and a few services, and the CI server has to live on AWS. OIDC works for any pipeline anywhere
+- GitLab is an OIDC provider and AWS trusts it through a web identity provider and a trust policy
+- flow: GitLab issues a signed JWT then STS ~AssumeRoleWithWebIdentity~ returns temporary credentials then the job runs tofu
+- steps: create provider and role then store the ARN as CI variable then request a token with the audience and call STS in every job (every job is a new container)
+- result: no static keys anywhere and git is the single source of truth. No manual apply from a laptop
+
+* Gotchas
+- the audience value has to be identical in the token and the provider and the trust condition
+- the bootstrap runs once from a workstation
+- the role has admin rights in the course so scope it down
+- trust limited to main means no plan on branches

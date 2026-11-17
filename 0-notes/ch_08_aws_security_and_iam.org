@@ -1,0 +1,14 @@
+#+title: Ch 8: AWS security and IAM
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+- all security work is wasted without proper access management
+- shared responsibility: aws secures the cloud and I secure what I put in it
+- root user has full power, so no daily use and delete its access keys and turn on MFA. Make an admin user instead
+- IAM has users and groups and roles and policies. A policy is JSON with actions resources and conditions
+- a dedicated CI user gets only the ECR and EC2 deploy rights
+- a role has no permanent credentials. Something assumes it and gets temporary ones and the trust policy says who may
+
+* Gotchas
+- static keys stay a liability even for a least privilege user
+- ~ecr:GetAuthorizationToken~ needs ~Resource: "*"~ and the push actions get the repo ARN
+- AccessDenied in a pipeline: look in CloudTrail for the denied action

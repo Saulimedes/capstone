@@ -1,0 +1,13 @@
+#+title: Ch 2: Intro to DevSecOps
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+- old way: a late manual security review by a separate team that can block a release for weeks
+- devsecops builds security into every stage and shifts it left. Shared responsability and the tools run on every push
+- SAST reads the source (white box) SCA checks libraries against known CVEs and DAST attacks the running app (black box). Use all three
+- basic scans on every commit, and the big pipeline nightly so nobody waits
+- still log and monitor because things slip through to production
+- the devsecops engineer spreads responsibility and trains teams and is not a security engineer
+
+* Gotchas
+- shift left does not mean scan only early
+- SCA is static but it is not SAST

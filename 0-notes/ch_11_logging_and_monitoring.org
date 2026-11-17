@@ -1,0 +1,15 @@
+#+title: Ch 11: Logging and monitoring
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+- prevention fails sometimes, so I need detection: alerts before and logs after an attack
+- CloudTrail logs who did what through the API and CloudWatch turns logs into metrics and alarms and SNS sends the mail
+- event history only shows recent management events per region. A multi region trail writes to S3 and CloudWatch
+- event types: management and data and insights
+- a metric filter over a log group makes a new metric (like failed logins) and an alarm fires over a threshold
+- AWS Budgets warns on cost spikes
+
+* Gotchas
+- IaC trails are single region by default so set ~is_multi_region_trail = true~
+- SNS email needs a confirmation click
+- test the email path because alamrs may not publish to a topic with the aws managed key
+- metric filters do not backfill
