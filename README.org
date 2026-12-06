@@ -24,3 +24,5 @@ kubectl delete ingress frontend -n online-boutique
 Empty the state bucket before the last destroy and delete the read-only delpoy key in GitHub. I ran this once and nothing was left (controlled with a sweep of the account).
 
 Live run: capstones 3 to 6 were applied by hand (~evidence/live-run.txt~ in each folder).
+
+Update 2026-12-06: capstones 1 to 4 also ran as real pipelines on gitlab.com. Screenshots and job logs are in [[file:update_20261206/README.org][update_20261206]].

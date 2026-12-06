@@ -8,7 +8,7 @@ variables:
 
 unit_tests:
   stage: test
-  image: golang:1.23
+  image: golang:1.25
   script:
     - cd "$SERVICE_DIR"
     - go test ./...
@@ -62,6 +62,6 @@ trigger_gitops:
     IMAGE_REPO: $CI_REGISTRY_IMAGE/frontend
     IMAGE_TAG: $CI_COMMIT_SHORT_SHA
   trigger:
-    project: CHANGE-ME-group/CHANGE-ME-gitops-repo
+    project: Saulimedes/capstone-4-gitops
     branch: main
     strategy: depend

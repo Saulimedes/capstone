@@ -3,7 +3,7 @@
 
 A GitLab CI pipeline validates my OpenTofu code, scans it with tfsec and builds a plan artifact. After a manual approval it deploys to AWS. The state is in a versioned S3 bucket with KMS encryption and AWS access works with GitLab OIDC so there are no access keys in GitLab. Course project: 15 (Module 10).
 
-The jobs are ~validate~, ~tfsec~ (gate on HIGH and CRITICAL), ~plan~ (~plan.tfplan~ and a readable ~plan.txt~) and a manual ~apply~ of exactly the saved plan. Validation and the scan come before the plan so a broken or insecure change does not even reach the AWS API. State locking is native (~use_lockfile~) so there is no DynamoDB table.
+The jobs are ~validate~, ~tfsec~ (gate on HIGH and CRITICAL), ~plan~ (~plan.tfplan~ and a readable ~plan.txt~), a manual ~apply~ of exactly the saved plan and a manual ~destroy~. Validation and the scan come before the plan so a broken or insecure change does not even reach the AWS API. State locking is native (~use_lockfile~) so there is no DynamoDB table.
 
 * Steps to reproduce
 
@@ -16,7 +16,7 @@ The jobs are ~validate~, ~tfsec~ (gate on HIGH and CRITICAL), ~plan~ (~plan.tfpl
    For the case that the account already has a GitLab OIDC provider add ~-var existing_oidc_provider_arn=<arn>~.
 2. Copy the outputs into GitLab variables: ~AWS_ROLE_ARN~, ~TF_STATE_BUCKET~, ~TF_STATE_KMS_KEY_ARN~. None is a secret.
 3. Push to ~main~, read ~plan.txt~ and start ~apply~. It builds a private VPC with flow logs (~tofu/infra~), nothing there costs money by the hour.
-4. Clean up with ~tofu destroy~ in ~tofu/infra~ and then in ~bootstrap~.
+4. Clean up with the manual ~destroy~ job (or ~tofu destroy~ in ~tofu/infra~) and then ~tofu destroy~ in ~bootstrap~.
 
 To see the gate work open the ingress rule in ~tofu/infra/network.tf~ to ~0.0.0.0/0~ on a branch. ~tfsec~ fails with a CRITICAL finding and nothing gets planned.
 
@@ -34,5 +34,6 @@ Three findingss are suppressed with ~tfsec:ignore~ so the gate stays meaningfull
 
 - ~tofu fmt -check~ and ~tofu validate~ pass for both stacks. tfsec v1.28.14 finds nothing at HIGH or CRITICAL and fails when the ingress rule is opened.
 - *Live run:* both stacks applied to a real AWS account from my workstation. The state object is encrypted, versioning is on, public access is blocked and the role trust names one project and one branch (see [[file:evidence/README.org][evidence/]]).
+- *Pipeline run:* the same code ran on gitlab.com: validate, tfsec, plan through OIDC, a manual apply (12 resources) and the manual destroy (12 destroyed), see [[file:evidence/README.org][evidence/]].
 
 tfsec is in maintenance mode and its checks moved to Trivy. The course names tfsec so I use it.

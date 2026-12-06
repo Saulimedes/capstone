@@ -26,3 +26,39 @@ A Deployment deleted by hand is recreated by ArgoCD.
 [[file:4-shop.png]]
 
 HTTP 200 through the ALB.
+
+* GitLab pipeline run (GitLab.com shared runners)
+
+Everything below ran in GitLab with three projects: infra, app and gitops. No pipeline has cluster credentails for the deploy.
+
+[[file:4-gitlab-infra-pipeline.jpg]]
+
+The infra pipeline planned and applied ArgoCD, the Load Balancer Controller and the Application over OIDC.
+
+[[file:4-before-bump.png]]
+
+ArgoCD synced the gitops project and the frontend still ran the upstream v0.10.2 image.
+
+[[file:4-gitlab-app-pipeline-trivy-gate.jpg]]
+
+The first app pipeline stopped at the Trivy gate: two CRITICAL findings with a fix (grpc 1.67.1 and the Go 1.23.1 standard library). The deploy stage never started.
+
+I bumped grpc and the Go builder image and fixed two format strings that ~go test~ rejects since Go 1.24.
+
+[[file:4-gitlab-app-pipeline.jpg]]
+
+The second run is green and the ~trigger_gitops~ job starts the downstream pipeline.
+
+[[file:4-gitlab-gitops-pipeline.jpg]]
+
+The GitOps pipeline with the app pipeline as upstream.
+
+[[file:4-bump-job.png]]
+
+[[file:4-gitops-bump-commit.jpg]]
+
+The bump job commits ~frontend 4dbd2bac [skip ci]~ as the bot. The pipeline for that commit is skipped.
+
+[[file:4-after-bump.png]]
+
+ArgoCD saw the new commit, rolled the frontend to the image from the GitLab registry and the shop still anwers with HTTP 200.

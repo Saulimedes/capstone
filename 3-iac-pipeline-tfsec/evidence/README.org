@@ -13,4 +13,24 @@ SSE-KMS, versioning on, public access blocked.
 
 [[file:3-oidc-trust.png]]
 
-One GitLab project on one branch (placeholder path, set your own).
+One GitLab project on one branch (first run from my workstation, so the project path is a placeholder).
+
+* GitLab pipeline run(GitLab.com shared runners, OIDC)
+
+The whole pipeline ran in GitLab and the job assumed the AWS role through OIDC. No access key is stored in GitLab, only the three varaibles from the bootstrap.
+
+[[file:3-gitlab-pipeline.jpg]]
+
+validate, tfsec, plan, a manual apply and a manual destroy, all green.
+
+[[file:3-gitlab-jobs.png]]
+
+tfsec finds nothing at HIGH or CRITICAL and the plan shows 12 resources to add. The apply creates them.
+
+[[file:3-after-apply.png]]
+
+The VPC and its flow log, and the state object encrypted with the KMS key, written by the pipeline.
+
+[[file:3-destroy.png]]
+
+The manual destroy job removes all 12 resouces and AWS confirms it.

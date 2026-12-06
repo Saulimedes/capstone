@@ -1,0 +1,22 @@
+#+title: Capstone 2 evidence
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+Real GitLab.com pipeline on shared runners (image built with Docker-in-Docker and pushed to the GitLab registry), uploading to a real DefectDojo (3.5.400) that I ran on a small EC2 instance behind HTTPS for the test. Dates are cut from the logs.
+
+* Pipeline
+
+[[file:2-gitlab-pipeline.jpg]]
+
+The image is built and scanned. The Trivy gate finds HIGH and CRITICAL issues in the slim Debian base and the npm packages and fails, which is allowed here so the reprot still gets uploaded. njsscan is allowed to fail like in capstone 1.
+
+* Trivy and upload
+
+[[file:2-trivy-and-upload.png]]
+
+The gate output and the four imports with HTTP 201, now with the Trivy report.
+
+* What DefectDojo holds
+
+[[file:2-defectdojo-api.png]]
+
+Four tests in the engagement and the findings per severity.

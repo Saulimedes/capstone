@@ -13,7 +13,7 @@ A GitLab CI pipeline runs three scanners and a small Python script pushes the re
 
 * How it works
 
-~scripts/upload_to_defectdojo.py~ reads URL, token and engagement from enviroment variables so no secret is in Git. It checks the API key first with ~GET /api/v2/user_profile/~ and then sends each report to ~POST /api/v2/import-scan/~ with ~close_old_findings=true~ and the GitLab metadata. NJSScan goes in as SARIF because DefectDojo has no parser for its CLI output. A missing report is skipped and a rejected upload fails the job.
+~scripts/upload_to_defectdojo.py~ reads URL, token and engagement from enviroment variables so no secret is in Git. It checks the API key first with ~GET /api/v2/user_profile/~ and then sends each report to ~POST /api/v2/import-scan/~ with ~close_old_findings=true~ and the GitLab mtadata. NJSScan goes in as SARIF because DefectDojo has no parser for its CLI output. A missing report is skipped and a rejected upload fails the job.
 
 * Design decisions
 
@@ -25,4 +25,5 @@ A GitLab CI pipeline runs three scanners and a small Python script pushes the re
 
 - Semgrep and NJSScan both find the weak code in ~app/~.
 - The script against a local mock of the DefectDojo API: all three reports import, a missing report is skipped, a wrong key fails.
+- *Live run:* a real pipeline on gitlab.com uploaded all three reports to a real DefectDojo 3.5.400. Three imports with HTTP 201, 7 findings, and every import carries branch, commit and pipeline ID (see [[file:evidence/README.org][evidence/]]).
 - To see GitLeaks fire commit a fake token (~ghp_~ plus 36 random characters) on a throwaway branch. Remove it after and rotate anything real.

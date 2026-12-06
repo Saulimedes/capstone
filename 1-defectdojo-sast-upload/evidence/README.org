@@ -1,0 +1,22 @@
+#+title: Capstone 1 evidence
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+Real gitlab.com pipeline on shared runners, uploading to a real DefectDojo (3.5.400) that I ran on a small EC2 instance behind HTTPS for the test. Dates are cut from the logs.
+
+* Pipeline
+
+[[file:1-gitlab-pipeline.jpg]]
+
+gitleaks and semgrep pass. njsscan exits 1 because it finds issues, which is alowed on purpose (orange), and still writes its SARIF file. The upload job runs and passes.
+
+* Uploadjob
+
+[[file:1-upload-log.png]]
+
+The API key check, then three imports with HTTP 201.
+
+* What DefectDojo holds
+
+[[file:1-defectdojo-api.png]]
+
+One test per tool in the engagement and the findings per severity.

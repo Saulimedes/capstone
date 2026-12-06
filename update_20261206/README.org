@@ -1,0 +1,24 @@
+#+title: Evidence update 2026-12-06: real GitLab pipeline runs for capstones 1 to 4
+#+options: ^:nil -:nil date:nil timestamp:nil
+
+This folder answers the review feedback for capstones 1 to 4. Every rnu below happened on gitLab.com shared runners on 2026-12-06 (well I had to rerun my tofu autmation) against a real DefectDojo 3.5.400 (capstones 1 and 2) and a real AWS account (capstones 3 and 4). The AWS account ID is replaced in my screenshot by ~<account-id>~.
+
+* Capstone 1
+
+Pipeline #3160440476 (~1-gitlab-pipeline.jpg~): njsscan fails on purpose and the upload still runs with three imports answered by HTTP 201 (~1-upload-log.png~). DefectDojo shows three tests and 7 findigs with build ID 3160440476 (~1-defectdojo-ui-engagement.jpg~, ~1-defectdojo-ui-findings.jpg~, ~1-defectdojo-ui-finding-import-history.jpg~, ~1-defectdojo-api.png~).
+
+* Capstone 2
+
+Pipeline #3160440503 (~2-gitlab-pipeline.jpg~): the Trivy gate fails on purpose and the upload still runs with four imports (~2-trivy-and-upload.png~). DefectDojo shows four tests and 303 findings with build ID 3160440503 (~2-defectdojo-ui-engagement.jpg~, ~2-defectdojo-ui-findings.jpg~, ~2-defectdojo-ui-trivy-test-import-history.jpg~, ~2-defectdojo-api.png~).
+
+* Capstone 3
+
+Pipeline #3160409210 (~3-gitlab-pipeline.jpg~) with manual apply and manual destroy: tfsec and plan through OIDC with 12 to add (~3-gitlab-jobs.png~), what the pipeline created in AWS (~3-after-apply.png~) and nothing left after the destory (~3-destroy.png~).
+
+* Capstone 4
+
+Infra pipeline #3160464893 installs ArgoCD (~4-gitlab-infra-pipeline.jpg~, ~4-before-bump.png~). The first app pipeline #3160473781 stops at the Trivy gate on two CRITICAL findings in grpc and the Go standard library (~4-gitlab-app-pipeline-trivy-gate.jpg~). The second one #3160483545 is green (~4-gitlab-app-pipeline.jpg~) and starts the GitOps pipeline #3160489300 (~4-gitlab-gitops-pipeline.jpg~, ~4-bump-job.png~). It commits ~frontend 4dbd2bac [skip ci]~ (~4-gitops-bump-commit.jpg~), ArgoCD rolls out the new image and the ALB answers HTTP 200 (~4-after-bump.png~).
+
+* Joblogs
+
+Each capstone folder has a ~logs/~ folder with the job logs as text. Only the AWS account ID is replaced.

@@ -1,4 +1,4 @@
-stages: [validate, scan, plan, apply]
+stages: [validate, scan, plan, apply, destroy]
 
 variables:
   TOFU_VERSION: "1.10.5"
@@ -74,3 +74,12 @@ apply:
       when: manual
   script:
     - tofu apply -input=false plan.tfplan
+
+destroy:
+  stage: destroy
+  extends: [.tofu, .aws_oidc]
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+  script:
+    - tofu destroy -input=false -auto-approve
